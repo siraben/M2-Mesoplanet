@@ -151,7 +151,7 @@ struct token_list* insert_tokens(struct token_list* point, struct token_list* to
 /* returns the first token inserted; inserts *before* point */
 struct token_list* copy_list(struct token_list* token)
 {
-	struct token_list* copy;
+	struct token_list* copy = NULL;
 	struct token_list* prev = NULL;
 
 	while (NULL != token)
@@ -164,7 +164,7 @@ struct token_list* copy_list(struct token_list* token)
 		prev = copy;
 		token = token->next;
 	}
-	copy = reverse_list(copy);
+	copy = reverse_list(prev);
 
 	return copy;
 }
@@ -545,7 +545,6 @@ void handle_define(void)
 			if(NULL == expansion_end)
 			{
 				hold->expansion = NULL;
-				expansion_end = macro_token;
 				return;
 			}
 			expansion_end->next = NULL;
@@ -562,7 +561,6 @@ void handle_define(void)
 			if(NULL == expansion_end)
 			{
 				hold->expansion = NULL;
-				expansion_end = macro_token;
 				return;
 			}
 			expansion_end->next = NULL;
@@ -814,6 +812,8 @@ struct token_list* expand_macro_functions(struct token_list* expansion, struct t
 	struct token_list* head;
 	struct token_list* hold; /* Same as head unless head == NULL */
 	head = copy_list(expansion);
+	if(NULL == head) return NULL;
+	hold = head;
 	while(NULL != head)
 	{
 		expanded_token = lookup_token(head, arguments);

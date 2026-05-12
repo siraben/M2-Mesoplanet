@@ -403,12 +403,12 @@ void spawn_M1(char* input, char* debug_file, char* output, char* architecture, c
 		insert_array(array, i++, "--file");
 		insert_array(array, i++, debug_file);
 		insert_array(array, i++, "--output");
-		insert_array(array, i++, output);
+		insert_array(array, i, output);
 	}
 	else
 	{
 		insert_array(array, i++, "--output");
-		insert_array(array, i++, output);
+		insert_array(array, i, output);
 	}
 	_execute(M1, array, envp);
 }
