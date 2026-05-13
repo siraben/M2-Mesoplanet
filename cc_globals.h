@@ -28,7 +28,7 @@ extern char* hold_string;
 extern int string_index;
 
 /* Allow us to have a single settable max string */
-extern long MAX_STRING;
+extern int MAX_STRING;
 
 /* enable preprocessor-only mode */
 extern int PREPROCESSOR_MODE;

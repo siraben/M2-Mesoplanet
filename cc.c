@@ -486,7 +486,8 @@ int main(int argc, char** argv, char** envp)
 			exit(EXIT_FAILURE);
 		}
 
-		name = calloc(100, sizeof(char));
+		name = calloc(strlen(TEMPDIR) + strlen("/M2-Mesoplanet-XXXXXX") + 1, sizeof(char));
+		require(NULL != name, "unable to allocate temporary filename\n");
 		strcpy(name, TEMPDIR);
 		strcat(name, "/M2-Mesoplanet-XXXXXX");
 		i = mkstemp(name);

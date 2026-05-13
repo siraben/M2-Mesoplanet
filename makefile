@@ -98,6 +98,7 @@ clean:
 	rm -rf test/test0002/tmp
 	rm -rf test/test0003/tmp
 	rm -rf test/test0004/tmp
+	rm -rf test/test0006/tmp
 
 .PHONY: clean-tmp
 clean-tmp:
@@ -118,6 +119,7 @@ test: M2-Mesoplanet
 	./test/test0003/run_test.sh
 	./test/test0004/run_test.sh
 	./test/test0005/run_test.sh
+	./test/test0006/run_test.sh
 
 
 # Generate test answers

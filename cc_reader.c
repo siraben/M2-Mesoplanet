@@ -428,9 +428,12 @@ int include_file(int ch, int include_file)
 				reset_hold_string();
 				strcat(hold_string, file);
 				char* filename_separator = strrchr(hold_string, '/');
-				filename_separator[1] = '\0';
-				strcat(hold_string, new_filename + 1);
-				new_file = fopen(hold_string, "r");
+				if(NULL != filename_separator)
+				{
+					filename_separator[1] = '\0';
+					strcat(hold_string, new_filename + 1);
+					new_file = fopen(hold_string, "r");
+				}
 			}
 
 			struct include_path_list* path = include_paths;

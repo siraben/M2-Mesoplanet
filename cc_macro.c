@@ -67,7 +67,7 @@ void _eat_current_token(int eat_whitespace)
 	macro_token = eat_token(macro_token);
 	if(eat_whitespace)
 	{
-		while (macro_token->s[0] == ' ')
+		while ((NULL != macro_token) && (macro_token->s[0] == ' '))
 		macro_token = eat_token(macro_token);
 	}
 
@@ -498,6 +498,11 @@ void handle_define(void)
 
 	/* discard the macro name */
 	eat_current_token_without_space();
+	if(NULL == macro_token)
+	{
+		hold->expansion = NULL;
+		return;
+	}
 
 	/* Handle macro arguments */
 	if(macro_token->s[0] == '(')
@@ -538,7 +543,18 @@ void handle_define(void)
 
 	while (TRUE)
 	{
-		require(NULL != macro_token, "got an EOF terminated #define\n");
+		if(NULL == macro_token)
+		{
+			if(NULL == expansion_end)
+			{
+				hold->expansion = NULL;
+			}
+			else
+			{
+				expansion_end->next = NULL;
+			}
+			return;
+		}
 
 		if ('\n' == macro_token->s[0])
 		{

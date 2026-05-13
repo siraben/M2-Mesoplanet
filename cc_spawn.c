@@ -64,8 +64,9 @@ char* find_executable(char* name)
 		return name;
 	}
 
-	char* trial = calloc(MAX_STRING, sizeof(char));
-	char* MPATH = calloc(MAX_STRING, sizeof(char)); /* Modified PATH */
+	char* trial = calloc(MAX_STRING + 1, sizeof(char));
+	require(trial != NULL, "Memory initialization of trial in find_executable failed\n");
+	char* MPATH = calloc(strlen(PATH) + 1, sizeof(char)); /* Modified PATH */
 	require(MPATH != NULL, "Memory initialization of MPATH in find_executable failed\n");
 	strcpy(MPATH, PATH);
 	FILE* t;
@@ -96,13 +97,14 @@ char* find_executable(char* name)
 			trial[index] = MPATH[index];
 		}
 
+		require(MAX_STRING > index, "Element of PATH is too long\n");
 		trial[index] = '/';
 		offset = strlen(trial);
 		name_length = strlen(name);
 
 		for(index = 0; index < name_length; index = index + 1)
 		{
-			require(MAX_STRING > index, "Element of PATH is too long\n");
+			require(MAX_STRING > (index + offset), "COMMAND TOO LONG!\nABORTING HARD\n");
 			trial[index + offset] = name[index];
 		}
 
@@ -122,6 +124,17 @@ char* find_executable(char* name)
 	}
 
 	return NULL;
+}
+
+char* make_temp_name(char* prefix, char* stem)
+{
+	int size = strlen(prefix) + strlen(stem) + 2;
+	char* name = calloc(size, sizeof(char));
+	require(NULL != name, "unable to allocate temporary filename\n");
+	strcpy(name, prefix);
+	strcat(name, "/");
+	strcat(name, stem);
+	return name;
 }
 
 void sanity_command_check(char** array)
@@ -467,9 +480,7 @@ void spawn_M2(char* input, char* output, char* architecture, char** envp, int de
 char* spawn_catm(char* M2_output, char* prefix, char** envp)
 {
 	fputs("# starting catm merging of object files\n", stdout);
-	char* catm_output = calloc(100, sizeof(char));
-	strcpy(catm_output, prefix);
-	strcat(catm_output, "/catm-XXXXXX");
+	char* catm_output = make_temp_name(prefix, "catm-XXXXXX");
 	int i = mkstemp(catm_output);
 
 	if(-1 != i)
@@ -527,9 +538,7 @@ void spawn_processes(int debug_flag, char* prefix, char* preprocessed_file, char
 		debug_flag = FALSE;
 	}
 
-	char* M2_output = calloc(100, sizeof(char));
-	strcpy(M2_output, prefix);
-	strcat(M2_output, "/M2-Planet-XXXXXX");
+	char* M2_output = make_temp_name(prefix, "M2-Planet-XXXXXX");
 	int i = mkstemp(M2_output);
 
 	if(OBJECT_FILES_ONLY)
@@ -564,9 +573,7 @@ void spawn_processes(int debug_flag, char* prefix, char* preprocessed_file, char
 	char* blood_output = "";
 	if(debug_flag)
 	{
-		blood_output = calloc(100, sizeof(char));
-		strcpy(blood_output, prefix);
-		strcat(blood_output, "/blood-elf-XXXXXX");
+		blood_output = make_temp_name(prefix, "blood-elf-XXXXXX");
 		i = mkstemp(blood_output);
 		if(-1 != i)
 		{
@@ -580,9 +587,7 @@ void spawn_processes(int debug_flag, char* prefix, char* preprocessed_file, char
 		}
 	}
 
-	char* M1_output = calloc(100, sizeof(char));
-	strcpy(M1_output, prefix);
-	strcat(M1_output, "/M1-macro-XXXXXX");
+	char* M1_output = make_temp_name(prefix, "M1-macro-XXXXXX");
 	i = mkstemp(M1_output);
 	if(-1 != i)
 	{
